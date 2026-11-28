@@ -310,22 +310,22 @@ class CaptureTests(unittest.TestCase):
         mock_agent_prompt: mock.Mock,
     ) -> None:
         event_id = "t094-1-impl@9"
-        capture_file = Path(self.tmp.name) / "grok-limit.txt"
+        capture_file = Path(self.tmp.name) / "composer-limit.txt"
         capture_file.write_text(
             "You hit your weekly limit.\n"
             "You can continue by purchasing more credits.\n"
-            "Weekly limit left: 0% · Grok 4.6 (xhigh)\n"
+            "Weekly limit left: 0% · Composer 2.5\n"
         )
         config = json.loads(self.config_path.read_text())
         stream = config["streams"][0]
-        stream["implRecipe"] = "grok-xhigh"
+        stream["implRecipe"] = "composer-2.5"
         stream["dispatchCounters"] = {"impl": 1}
         stream["agents"]["review"]["dispatchState"] = "closed"
         stream["agents"]["impl"].update(
             {
                 "dispatchNumber": 1,
-                "requestedRecipe": "grok-xhigh",
-                "recipe": "grok-xhigh",
+                "requestedRecipe": "composer-2.5",
+                "recipe": "composer-2.5",
                 "dispatchState": "active",
                 "promptFile": str(self.prompt),
             }
@@ -346,15 +346,15 @@ class CaptureTests(unittest.TestCase):
         config = json.loads(self.config_path.read_text())
         stream = config["streams"][0]
         replacement = stream["agents"]["impl"]
-        self.assertEqual(config["usagePools"]["grok-native"]["state"], "spent")
-        self.assertEqual(replacement["requestedRecipe"], "grok-xhigh")
-        self.assertEqual(replacement["recipe"], "grok-xhigh-cursor")
+        self.assertEqual(config["usagePools"]["cursor-composer"]["state"], "spent")
+        self.assertEqual(replacement["requestedRecipe"], "composer-2.5")
+        self.assertEqual(replacement["recipe"], "grok-high-cursor")
         self.assertEqual(replacement["dispatchState"], "active")
         event = next(e for e in stream["events"] if e.get("eventId") == event_id)
         self.assertEqual(event["resolutionClass"], "capacity")
-        self.assertEqual(event["usagePool"], "grok-native")
+        self.assertEqual(event["usagePool"], "cursor-composer")
         self.assertEqual(event["replacementAgent"], replacement["name"])
-        self.assertEqual(event["replacementRecipe"], "grok-xhigh-cursor")
+        self.assertEqual(event["replacementRecipe"], "grok-high-cursor")
         mock_tab_close.assert_called_once()
         mock_tab_create.assert_called_once()
         mock_agent_start.assert_called_once()
@@ -365,16 +365,16 @@ class CaptureTests(unittest.TestCase):
         self, mock_tab_close: mock.Mock
     ) -> None:
         event_id = "t094-1-impl@9"
-        capture_file = Path(self.tmp.name) / "grok-limit.txt"
+        capture_file = Path(self.tmp.name) / "composer-limit.txt"
         capture_file.write_text("You hit your weekly limit.\n")
         config = json.loads(self.config_path.read_text())
         config["recipes"].pop("grok-xhigh-cursor")
         stream = config["streams"][0]
-        stream["implRecipe"] = "grok-xhigh"
+        stream["implRecipe"] = "composer-2.5"
         stream["agents"]["impl"].update(
             {
-                "requestedRecipe": "grok-xhigh",
-                "recipe": "grok-xhigh",
+                "requestedRecipe": "composer-2.5",
+                "recipe": "composer-2.5",
                 "dispatchState": "active",
                 "promptFile": str(self.prompt),
             }
@@ -395,17 +395,17 @@ class CaptureTests(unittest.TestCase):
 
         mock_tab_close.assert_not_called()
         config = json.loads(self.config_path.read_text())
-        self.assertEqual(config["usagePools"]["grok-native"]["state"], "available")
+        self.assertEqual(config["usagePools"]["cursor-composer"]["state"], "available")
 
     @mock.patch("fleet.herdr_recipe_pre_start", return_value=True)
     @mock.patch("fleet.herdr_agent_prompt")
     @mock.patch("fleet.herdr_agent_start")
     @mock.patch(
         "fleet.herdr_tab_create",
-        return_value={"tab_id": "glm-tab", "pane_id": "glm-pane"},
+        return_value={"tab_id": "sol-tab", "pane_id": "sol-pane"},
     )
     @mock.patch("fleet.herdr_tab_close")
-    def test_cursor_grok_limit_advances_original_route_to_glm(
+    def test_opus_limit_advances_original_route_to_sol(
         self,
         mock_tab_close: mock.Mock,
         mock_tab_create: mock.Mock,
@@ -413,21 +413,20 @@ class CaptureTests(unittest.TestCase):
         mock_agent_prompt: mock.Mock,
         mock_pre_start: mock.Mock,
     ) -> None:
-        event_id = "t094-1-cursor-impl@10"
-        capture_file = Path(self.tmp.name) / "cursor-limit.txt"
+        event_id = "t094-1-opus-impl@10"
+        capture_file = Path(self.tmp.name) / "opus-limit.txt"
         capture_file.write_text("No usage credits remaining.\n")
         config = json.loads(self.config_path.read_text())
-        config["usagePools"]["grok-native"]["state"] = "spent"
         stream = config["streams"][0]
-        stream["implRecipe"] = "grok-xhigh"
+        stream["implRecipe"] = "opus-xhigh"
         stream["dispatchCounters"] = {"impl": 2}
         stream["agents"]["review"]["dispatchState"] = "closed"
         stream["agents"]["impl"].update(
             {
-                "name": "t094-1-cursor-impl",
+                "name": "t094-1-opus-impl",
                 "dispatchNumber": 2,
-                "requestedRecipe": "grok-xhigh",
-                "recipe": "grok-xhigh-cursor",
+                "requestedRecipe": "opus-xhigh",
+                "recipe": "opus-xhigh",
                 "dispatchState": "active",
                 "promptFile": str(self.prompt),
             }
@@ -437,7 +436,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(
             fleet.cmd_capture(
                 self.args(
-                    "t094-1-cursor-impl",
+                    "t094-1-opus-impl",
                     "--event-id",
                     event_id,
                     "--capture-file",
@@ -450,10 +449,10 @@ class CaptureTests(unittest.TestCase):
 
         config = json.loads(self.config_path.read_text())
         replacement = config["streams"][0]["agents"]["impl"]
-        self.assertEqual(config["usagePools"]["cursor-grok"]["state"], "spent")
-        self.assertEqual(replacement["requestedRecipe"], "grok-xhigh")
-        self.assertEqual(replacement["recipe"], "glm-53")
-        self.assertEqual(mock_agent_start.call_args.args[3]["kind"], "claude")
+        self.assertEqual(config["usagePools"]["anthropic-opus"]["state"], "spent")
+        self.assertEqual(replacement["requestedRecipe"], "opus-xhigh")
+        self.assertEqual(replacement["recipe"], "sol-xhigh")
+        self.assertEqual(mock_agent_start.call_args.args[3]["kind"], "codex")
         mock_tab_close.assert_called_once()
         mock_tab_create.assert_called_once()
         mock_agent_prompt.assert_called_once()

@@ -39,15 +39,12 @@ and this script does not call it).
 | --- | --- |
 | `composer-2.5`, `cursor:composer-2.5-fast` | Cursor agent, `--model` that name, `--force` |
 | `claude-work:claude-opus-5-5` | `CLAUDE_CONFIG_DIR=~/.claude-work claude --dangerously-skip-permissions --model` that name. Never a default: only when the command names `claude-work`, because it spends the owner's own account. |
-| `claude-glm` | `CLAUDE_CONFIG_DIR=~/.claude-glm` and `claude --dangerously-skip-permissions --model glm-5.3[1m]`, with the unknown-model window override set. |
-| `grok`, `grok:grok-4.7` | The `grok` CLI, `--model grok-4.7` unless a model is given, `--trust`, permissions `bypassPermissions`. |
 
 Cursor is ready when the screen says `Plan, search, build` or
 `Add a follow-up`. Its trust chooser (`Trust this workspace`) is accepted
 with the `a` key. Claude is ready when a line is `❯`. Its trust chooser
-defaults to `No, exit`; the script sends Down, then Enter. Grok is ready
-when a line is `❯`. Prompts are typed with `hc send`. Cursor folds a
-prompt past about 500 characters.
+defaults to `No, exit`; the script sends Down, then Enter. Prompts are typed
+with `hc send`. Cursor folds a prompt past about 500 characters.
 
 | Tier | `--writer` | `--reviewer` | QA |
 | --- | --- | --- | --- |
@@ -59,9 +56,9 @@ prompt past about 500 characters.
   be checked without interpretation (a page state, a document, a config
   change). In its trial it stated a command that did not exist and fixed a
   mistake in one file while leaving it in another.
-- `pair.sh` compares model family across launchers, so
-  `cursor:grok-4.7-xhigh` and `grok` are refused together, and so are two
-  Claude models.
+- `pair.sh` compares model family across launchers, so two Claude models
+  (`cursor:claude-opus-5-5-xhigh` and `claude-work:claude-sonnet-5-5`) are
+  refused together.
 
 ## Open a pair
 

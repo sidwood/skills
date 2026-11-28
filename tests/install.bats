@@ -10,14 +10,14 @@ teardown() {
   teardown_sandbox
 }
 
-@test "install: creates the shared, Claude, Claude work, Grok, and Grok Bot skill directories" {
+@test "install: creates the shared, Claude, Claude work, and Grok Bot skill directories" {
   run_install
   [ "$status" -eq 0 ]
   [ -d "$AGENTS_SKILLS_DIR" ]
   [ -d "$CLAUDE_SKILLS_DIR" ]
   [ -d "$CLAUDE_WORK_SKILLS_DIR" ]
-  [ -d "$GROK_SKILLS_DIR" ]
   [ -d "$GROKBOT_SKILLS_DIR" ]
+  [ ! -d "$LEGACY_GROK_SKILLS_DIR" ]
 }
 
 @test "install: exposes every category as flat skill links" {
@@ -26,7 +26,6 @@ teardown() {
   assert_catalog_links "$AGENTS_SKILLS_DIR"
   assert_catalog_links "$CLAUDE_SKILLS_DIR"
   assert_catalog_links "$CLAUDE_WORK_SKILLS_DIR"
-  assert_catalog_links "$GROK_SKILLS_DIR"
   assert_catalog_links "$GROKBOT_SKILLS_DIR"
   [ ! -e "$AGENTS_SKILLS_DIR/engineering" ]
   [ ! -e "$CLAUDE_SKILLS_DIR/product" ]
@@ -39,7 +38,6 @@ teardown() {
   [ ! -e "$AGENTS_SKILLS_DIR/install.sh" ]
   [ ! -e "$AGENTS_SKILLS_DIR/lib" ]
   [ ! -e "$CLAUDE_SKILLS_DIR/tests" ]
-  [ ! -e "$GROK_SKILLS_DIR/.githooks" ]
   [ ! -e "$GROKBOT_SKILLS_DIR/README.md" ]
 }
 
@@ -80,12 +78,14 @@ teardown() {
     "$REPO_ROOT/skills/engineering/bug-report"
 }
 
-@test "install: removes repository links from the former Codex directory" {
-  mkdir -p "$LEGACY_CODEX_SKILLS_DIR"
+@test "install: removes repository links from the former Codex and Grok directories" {
+  mkdir -p "$LEGACY_CODEX_SKILLS_DIR" "$LEGACY_GROK_SKILLS_DIR"
   ln -s "$REPO_ROOT/bug-report" "$LEGACY_CODEX_SKILLS_DIR/bug-report"
+  ln -s "$REPO_ROOT/skills/product/to-prd" "$LEGACY_GROK_SKILLS_DIR/to-prd"
   run_install
   [ "$status" -eq 0 ]
   [ ! -L "$LEGACY_CODEX_SKILLS_DIR/bug-report" ]
+  [ ! -L "$LEGACY_GROK_SKILLS_DIR/to-prd" ]
 }
 
 @test "install: removes renamed-skill links owned by the repository" {

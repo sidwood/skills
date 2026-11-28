@@ -43,8 +43,8 @@ Usage: pair.sh open   --issue ID --brief FILE [options]
   --space ID         The fleet's GUI space (default: the caller's own;
                      --workspace is the old name)
   --writer SPEC      Who writes (default: composer-2.5, the Cursor agent).
-                     cursor:MODEL, claude-work:MODEL, claude-glm, grok,
-                     grok:MODEL, or a bare model name (Cursor).
+                     cursor:MODEL, claude-work:MODEL, or a bare model name
+                     (Cursor).
   --reviewer SPEC    Who reviews (default: grok-4.7-xhigh, the Cursor agent).
                      Same forms as --writer.
   --max-rounds N     Writer rounds allowed (default: 3)
@@ -54,9 +54,9 @@ Usage: pair.sh open   --issue ID --brief FILE [options]
   --max-load N       open refuses at or above this 1-minute load (default: 12)
 
 The writer and the reviewer must be different model families, compared
-across launchers: cursor:grok-4.7-xhigh and grok are the same family.
-claude-work is never chosen unless the command names it. QA is not a pane
-of this tab.
+across launchers: cursor:claude-opus-5-5-xhigh and
+claude-work:claude-sonnet-5-5 are the same family. claude-work is never
+chosen unless the command names it. QA is not a pane of this tab.
 USAGE
 }
 
@@ -158,35 +158,26 @@ send() { # terminal file
   done
 }
 
-# SPEC is launcher:model, a bare model name (Cursor), or a launcher with a
-# fixed model. Sets seat_launcher and seat_model. claude-work is not a
-# default: a bare name is the Cursor agent.
+# SPEC is launcher:model or a bare model name (Cursor). Sets seat_launcher and
+# seat_model. claude-work is not a default: a bare name is the Cursor agent.
 parse_seat() { # spec
   local spec="$1"
   case "$spec" in
     cursor:*) seat_launcher=cursor; seat_model="${spec#cursor:}" ;;
     claude-work:*) seat_launcher=claude-work; seat_model="${spec#claude-work:}" ;;
-    claude-glm:*) seat_launcher=claude-glm; seat_model="${spec#claude-glm:}" ;;
-    claude-glm) seat_launcher=claude-glm; seat_model='glm-5.3[1m]' ;;
-    grok:*) seat_launcher=grok; seat_model="${spec#grok:}" ;;
-    grok) seat_launcher=grok; seat_model=grok-4.7 ;;
     *:*) fail "unknown launcher in '$spec'." ;;
     *) seat_launcher=cursor; seat_model="$spec" ;;
   esac
   [ -n "$seat_model" ] || fail "'$spec' needs a model."
 }
 
-# Family compared across launchers. cursor:grok-4.7-xhigh and grok match.
+# Family compared across launchers.
 model_family() { # model launcher
-  local name launcher="$2"
+  local name
   name="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
-  case "$launcher" in
-    claude-glm) printf '%s\n' glm; return ;;
-  esac
   case "$name" in
     grok|grok-*) printf '%s\n' grok ;;
     composer|composer-*) printf '%s\n' composer ;;
-    glm|glm-*) printf '%s\n' glm ;;
     claude*|opus*|sonnet*|fable*|haiku*) printf '%s\n' claude ;;
     *) printf '%s\n' "${name%%-*}" ;;
   esac
@@ -198,37 +189,20 @@ model_family() { # model launcher
 #                trust: "Trust this workspace" -> key a
 #                prompt: hc send (folds past about 500 characters)
 #   claude-work  CLAUDE_CONFIG_DIR=~/.claude-work claude --dangerously-skip-permissions --model MODEL
-#   claude-glm   CLAUDE_CONFIG_DIR=~/.claude-glm and the unknown-model override,
-#                claude --dangerously-skip-permissions --model "glm-5.3[1m]"
 #                ready: a line that is ❯
 #                trust: the chooser defaults to "No, exit" -> down, then enter
-#                prompt: hc send
-#   grok         grok --model MODEL --trust --permission-mode bypassPermissions
-#                ready: a line that is ❯
-#                trust: --trust, else "Trust this folder?" -> enter
 #                prompt: hc send
 build_seat() { # launcher model
   local launcher="$1" model="$2" workers="VITEST_MAX_WORKERS=$max_workers"
   case "$launcher" in
     cursor)
-      [ -x "$CURSOR_AGENT" ] || fail "The Cursor agent is not at $CURSOR_AGENT. Homebrew's agent is Grok Build; do not use it."
+      [ -x "$CURSOR_AGENT" ] || fail "The Cursor agent is not at $CURSOR_AGENT."
       "$CURSOR_AGENT" status 2>/dev/null | grep -q "Logged in" || fail "The Cursor agent at $CURSOR_AGENT is not logged in."
       seat_argv=(env "$workers" "$CURSOR_AGENT" --model "$model" -f)
       ;;
-    claude-work|claude-glm)
+    claude-work)
       command -v claude >/dev/null || fail "claude is not on PATH."
-      if [ "$launcher" = claude-work ]; then
-        seat_argv=(env "CLAUDE_CONFIG_DIR=$HOME/.claude-work" "$workers" claude --dangerously-skip-permissions --model "$model")
-      else
-        seat_argv=(env "CLAUDE_CONFIG_DIR=$HOME/.claude-glm" CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 "$workers" claude --dangerously-skip-permissions --model "$model")
-      fi
-      ;;
-    grok)
-      command -v grok >/dev/null || fail "grok is not on PATH."
-      if grok models 2>&1 | grep -q "not authenticated"; then
-        fail "grok is not logged in."
-      fi
-      seat_argv=(env "$workers" grok --model "$model" --trust --permission-mode bypassPermissions)
+      seat_argv=(env "CLAUDE_CONFIG_DIR=$HOME/.claude-work" "$workers" claude --dangerously-skip-permissions --model "$model")
       ;;
     *) fail "unknown launcher '$launcher'." ;;
   esac
@@ -264,11 +238,6 @@ wait_ready() { # terminal launcher role
         cursor)
           case "$screen" in
             *"Trust this workspace"*) hc keys "$terminal" a >/dev/null || true; trusted=1 ;;
-          esac
-          ;;
-        grok)
-          case "$screen" in
-            *"Trust this folder?"*) hc keys "$terminal" enter >/dev/null || true; trusted=1 ;;
           esac
           ;;
         *)

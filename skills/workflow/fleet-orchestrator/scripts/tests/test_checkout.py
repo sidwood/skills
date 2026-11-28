@@ -37,7 +37,7 @@ class CheckoutTests(unittest.TestCase):
         self.config = {"seed": str(self.seed), "workspace": "w1", "streams": [{
             "ticket": "T1", "phase": "ready", "branch": self.branch,
             "baseTip": self.base, "checkout": str(self.checkout),
-            "implRecipe": "grok-xhigh", "agents": {},
+            "implRecipe": "composer-2.5", "agents": {},
         }]}
         fleet.sync_recipe_catalog(self.config)
         self.write()
@@ -259,7 +259,7 @@ if os.environ.get('BC_SETUP_WARNING'):
 
     def test_dispatch_guard_precedes_mutation_herdr_dry_run_and_fallback_selection(self):
         self.clone(marker=False)
-        self.config['usagePools']['grok-native']['state'] = 'spent'
+        self.config['usagePools']['cursor-composer']['state'] = 'spent'
         self.write()
         before = self.config_path.read_bytes()
         for dry_run in ([], ['--dry-run']):

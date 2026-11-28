@@ -15,11 +15,13 @@ which writers suit the issue. A launch sets three dials:
   says otherwise: Sonnet 5.5 at medium since 2026-11-10, when Sid's OpenAI
   subscription lapsed and Sol went with it.
 
-## The presets (Sid, 2026-11-10)
+## The presets
 
 Each row is a writer, its one reviewer and the QA seat for that work. The
 tier label decides the tier; the writer comes from this table, not from a
-`Writers:` list in a label's description. No OpenAI model appears anywhere.
+`Writers:` list in a label's description. No OpenAI, Z.AI, or native xAI
+model appears anywhere (those subscriptions have ended); Grok 4.7 xhigh in
+the `agent` rows runs through Cursor's `agent` CLI.
 
 | Tier | Harness | Writer | Reviewer (one) | QA |
 | --- | --- | --- | --- | --- |
@@ -27,8 +29,7 @@ tier label decides the tier; the writer comes from this table, not from a
 | simple | `atomic` | Sonnet 5.5 xhigh | Opus 5.5 high | none, see below |
 | simple | `atomic-work` | Sonnet 5.5 xhigh | Opus 5.5 high | none, see below |
 | standard | `agent` | Grok 4.7 xhigh | Opus 5.5 high | Fable 5.2 medium |
-| standard | `atomic` | GLM 5.3 max | Opus 5.5 high | Fable 5.2 medium |
-| standard | `atomic` | Grok 4.7 xhigh | Opus 5.5 high | Fable 5.2 medium |
+| standard | `atomic` | Sonnet 5.5 xhigh | Opus 5.5 high | Fable 5.2 medium |
 | standard | `atomic` | Opus 5.5 xhigh | Sonnet 5.5 max | Fable 5.2 medium |
 | standard | `atomic-work` | Opus 5.5 xhigh | Sonnet 5.5 max | Fable 5.2 medium |
 | complex | `agent` | Opus 5.5 xhigh | Grok 4.7 xhigh | Fable 5.2 medium |
@@ -131,16 +132,12 @@ and as reviewer in others. Do not write a new preset to get around this.
 
 A provider's usage window can close in the middle of a run. Ask the user
 once for a standing fallback sequence and keep it in the project's notes.
-Sid's sequence (2026-11-06, carried into the 2026-11-10 presets):
-
-- `zai/glm-5.3:max`, then `xai/grok-4.7:xhigh`, then
-  `anthropic/claude-sonnet-5-5:xhigh`.
-- `xai/grok-4.7:xhigh`, then `anthropic/claude-sonnet-5-5:xhigh`.
-- No fallback named for an Anthropic writer.
+Sid has named no fallback for Anthropic writers (the Z.AI and xAI
+subscriptions have ended, so their entries are removed).
 
 How to apply it:
 
-- Put the sequence in the shared policy as `writer_fallbacks`, keyed by
+- Put any standing sequence in the shared policy as `writer_fallbacks`, keyed by
   the writer's model line (`provider/model`, no effort), each value the
   ordered list of models it moves to. The goal-select workflow walks it:
   when a writer's model fails, the turn continues in a stage named
@@ -148,8 +145,8 @@ How to apply it:
   the turn's review panel and does not re-verify it. With none left the
   run ends failed and resumable, and names what it refused and why.
 - So a step that is legal on one tier is refused on another without any
-  per-launch care: Grok falling back to Sonnet runs where Opus reviews and
-  stops where Sonnet reviews.
+  per-launch care: a fallback to Sonnet runs where Opus reviews and stops
+  where Sonnet reviews.
 - Do not put "continue with `<next model>`" in an objective any more, and
   do not steer a run to another writer by message: an orchestrator told
   to jump to a reviewer's line closes its own run for a person.
@@ -233,8 +230,9 @@ Decide in this order:
 1. **Fit.** Some issues call for one preset whatever the mix:
    - In the standard tier, prefer the Opus writer when the risk is in
      judgment (accessibility behavior, user-facing copy, anything
-     security-adjacent), and GLM or Grok when the risk is in volume (wide
-     but mechanical changes, journey tests).
+     security-adjacent), and Cursor Grok 4.7 xhigh (`agent` pair) or
+     Sonnet 5.5 xhigh when the risk is in volume (wide but mechanical
+     changes, journey tests).
 2. **Evidence.** Keep a tally per preset of reviewer rounds, QA findings
    and elapsed time. Shift launches toward the preset that is landing
    clean, and tell the user when the evidence disagrees with the weights.
@@ -244,7 +242,7 @@ Decide in this order:
    furthest below its weight in the tally.
 
 State the preset and the reason for each issue in the launch report, for
-example "TUS-88: Grok writes, Opus reviews (wide, mechanical; Grok is under its share)".
+example "TUS-88: Cursor Grok 4.7 xhigh writes, Opus reviews (wide, mechanical; Cursor is under its share)".
 
 Compute budgets move, so expect standing overrides: the user may say "use
 the Opus writer for complex work until 17:00 today". Apply an override for

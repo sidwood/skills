@@ -7,7 +7,7 @@ REPO_DIR="$(cd "$LIB_DIR/.." && pwd)"
 SKILLS_ROOT="${SKILLS_ROOT:-$REPO_DIR/skills}"
 
 # Most supported agents share the Agent Skills standard location. Claude and
-# Grok use their own global directories.
+# Grok Bot use their own global directories.
 AGENTS_SKILLS_DIR="${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}"
 CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 CLAUDE_SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$CLAUDE_HOME/skills}"
@@ -15,17 +15,15 @@ CLAUDE_SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$CLAUDE_HOME/skills}"
 # CLAUDE_CONFIG_DIR=~/.claude-work, which reads skills from there instead.
 CLAUDE_WORK_HOME="${CLAUDE_WORK_HOME:-$HOME/.claude-work}"
 CLAUDE_WORK_SKILLS_DIR="${CLAUDE_WORK_SKILLS_DIR:-$CLAUDE_WORK_HOME/skills}"
-GROK_HOME="${GROK_HOME:-$HOME/.grok}"
-GROK_SKILLS_DIR="${GROK_SKILLS_DIR:-$GROK_HOME/skills}"
 
-# Grok Bot assistants load shared user skills from agent-data/workflows, not
-# from ~/.grok/skills (that path is for the coding Grok harness).
+# Grok Bot assistants load shared user skills from agent-data/workflows.
 GROKBOT_HOME="${GROKBOT_HOME:-$HOME/agent-data}"
 GROKBOT_SKILLS_DIR="${GROKBOT_SKILLS_DIR:-$GROKBOT_HOME/workflows}"
 
-# Codex previously used this location. It is cleanup-only now that Codex uses
-# the shared Agent Skills directory.
+# Codex and the retired xAI Grok CLI previously used these locations. They are
+# cleanup-only now.
 LEGACY_CODEX_SKILLS_DIR="${LEGACY_CODEX_SKILLS_DIR:-$HOME/.codex/skills}"
+LEGACY_GROK_SKILLS_DIR="${LEGACY_GROK_SKILLS_DIR:-$HOME/.grok/skills}"
 
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 HERMES_CONFIG_FILE="${HERMES_CONFIG_FILE:-$HERMES_HOME/config.yaml}"
@@ -36,7 +34,6 @@ SKILLS_TARGET_DIRS=(
   "$AGENTS_SKILLS_DIR"
   "$CLAUDE_SKILLS_DIR"
   "$CLAUDE_WORK_SKILLS_DIR"
-  "$GROK_SKILLS_DIR"
   "$GROKBOT_SKILLS_DIR"
 )
 
@@ -368,7 +365,7 @@ remove_legacy_links() {
   local legacy_skill
   local target_dir
 
-  for target_dir in "${SKILLS_TARGET_DIRS[@]}" "$LEGACY_CODEX_SKILLS_DIR"; do
+  for target_dir in "${SKILLS_TARGET_DIRS[@]}" "$LEGACY_CODEX_SKILLS_DIR" "$LEGACY_GROK_SKILLS_DIR"; do
     for legacy_skill in "${LEGACY_SKILLS[@]}"; do
       remove_link_if_target \
         "$target_dir/$legacy_skill" \
@@ -385,9 +382,10 @@ remove_legacy_links() {
     fi
   done
 
-  # Codex no longer reads this repository from ~/.codex/skills. Remove only
-  # links owned by this repository and leave every other entry untouched.
+  # Codex and the retired xAI Grok CLI no longer read this repository from
+  # these locations. Remove only links owned by this repository.
   remove_catalog_links_from_target "$LEGACY_CODEX_SKILLS_DIR"
+  remove_catalog_links_from_target "$LEGACY_GROK_SKILLS_DIR"
 }
 
 # Awk function shared by the Hermes helpers: the value of a YAML list item,
@@ -501,7 +499,7 @@ unconfigure_hermes() {
 remove_empty_skill_directories() {
   local target_dir
 
-  for target_dir in "${SKILLS_TARGET_DIRS[@]}" "$LEGACY_CODEX_SKILLS_DIR"; do
+  for target_dir in "${SKILLS_TARGET_DIRS[@]}" "$LEGACY_CODEX_SKILLS_DIR" "$LEGACY_GROK_SKILLS_DIR"; do
     if [ -d "$target_dir" ] && [ -z "$(ls -A "$target_dir")" ]; then
       rmdir "$target_dir"
     fi

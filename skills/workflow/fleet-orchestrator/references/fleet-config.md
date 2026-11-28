@@ -43,11 +43,11 @@ receipts and the exact operator-authorized legacy continuation schema.
   // `fleet recipes sync` installs these sections from the skill's canonical
   // assets/recipe-catalog.json. Do not hand-copy or trim the catalog. Disable
   // an unused recipe with `enabled: false`; keep its definition present.
-  "recipeCatalogVersion": 7,
+  "recipeCatalogVersion": 8,
   "usagePools": { "...canonical pools...": { "state": "available | spent" } },
   "recipes": { "...canonical recipes...": { "enabled": true } },
 
-  "implementerLadder": ["composer-2.5", "grok-high", "grok-xhigh"],
+  "implementerLadder": ["composer-2.5", "grok-high-cursor", "grok-xhigh-cursor"],
   "pairings": "Which reviewer tiers may review which implementer tiers (no family reviews its own work).",
 
   "gate": {
@@ -69,7 +69,7 @@ receipts and the exact operator-authorized legacy continuation schema.
       "title": "card title for prompts",
       "branch": "the-stream-branch",
       "checkout": "/abs/path/to/seed-repo.the-stream-branch",
-      "implRecipe": "grok-xhigh",
+      "implRecipe": "grok-xhigh-cursor",
       "reviewRecipe": "opus-high",
       "phase": "implementing | review-N | bounce-N | verdict-pending | approved | landed | hold",
       "bounceCount": 0,
@@ -96,8 +96,8 @@ receipts and the exact operator-authorized legacy continuation schema.
           "name": "t094-1-<hash>-impl-1",
           "role": "impl",
           "dispatchNumber": 1,
-          "requestedRecipe": "grok-xhigh",
-          "recipe": "grok-xhigh-cursor",
+          "requestedRecipe": "composer-2.5",
+          "recipe": "grok-high-cursor",
           "dispatchState": "reserved | tab-created | started | prompting | active | captured | closed | resolved",
           "tabId": "herdr tab id",
           "paneId": "herdr pane id",
@@ -121,18 +121,16 @@ and fallback order. This table is only its human-readable route summary.
 
 | Requested recipe | Ordered route before operator alert |
 |---|---|
-| `grok-xhigh` | `grok-xhigh-cursor`, `glm-53` |
-| `grok-high` | `glm-53`, `grok-high-cursor` |
-| `glm-53` | `grok-high`, `grok-high-cursor` |
-| `grok-high-cursor` | `grok-high`, `glm-53` |
+| `composer-2.5` | `grok-high-cursor` |
+| `grok-xhigh-cursor` | operator alert; no successor configured |
+| `grok-high-cursor` | operator alert; no successor configured |
 | `kimi-k3-max` | operator alert; no successor configured |
-| `glm-53-opencode-go` | `glm-53` |
-| `qwen-36-plus-opencode-go` | `glm-53` |
+| `glm-53-opencode-go` | operator alert; no successor configured |
+| `qwen-36-plus-opencode-go` | operator alert; no successor configured |
 | `fable-max` | operator alert; no successor configured |
 | `opus-max` / `sol-max` | the other recipe |
 | `opus-xhigh` / `sol-xhigh` | the other recipe |
 | `opus-medium` / `sol-medium` | the other recipe |
-| `composer-2.5` | `glm-53`, `grok-high` |
 
 - An Opus 5.5 reviewer runs on `opus-high`, not `opus-xhigh` or
   `opus-max` (Sid, 2026-11-12, on Anthropic's recommendation).
@@ -174,9 +172,8 @@ and fallback order. This table is only its human-readable route summary.
   silently replace an active lane. Each lane records both `requestedRecipe`
   and the recipe actually selected.
 - `envPreStep` is trusted project configuration run in the new pane before
-  agent startup. GLM 5.3 uses it to load the lane-specific environment. Kimi
-  K3 Max uses it to force max thinking effort. A failure stops dispatch
-  rather than falling through as if quota were spent.
+  agent startup. Kimi K3 Max uses it to force max thinking effort. A failure
+  stops dispatch rather than falling through as if quota were spent.
 
 `dispatchCounters` is per stream and per role. Missing counters start at zero,
 so existing configs migrate lazily. A real dispatch reserves the new number

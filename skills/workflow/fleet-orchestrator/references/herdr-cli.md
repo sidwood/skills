@@ -53,8 +53,8 @@ completed.
    "<ticket> <role>" --no-focus` — take the pane ID from
    `.result.root_pane.pane_id` and verify the returned workspace ID.
 2. If the selected recipe has `envPreStep`, send that trusted config command
-   to the fresh pane and wait for its completion marker. GLM 5.3 uses this to
-   load `$HOME/.claude-glm/lane.env`; a failure stops dispatch.
+   to the fresh pane and wait for its completion marker. Kimi K3 Max uses this
+   to export `KIMI_MODEL_THINKING_EFFORT=max`; a failure stops dispatch.
 3. `herdr agent start <name> --kind <kind> --pane <pane-id> --timeout 120000
    -- <recipe args>` — kind and args come from the fleet config's recipes.
    Kimi recipes use kind `kimi` (the direct `kimi` executable) and pass
@@ -120,7 +120,7 @@ after clearing trust, and never escalate a known trust screen to the operator.
   preserves the transcript, closes and reconciles that exact lane, marks its
   configured usage pool `spent`, and immediately dispatches from the original
   requested recipe. The packaged recipe catalog therefore selects Cursor Grok
-  XHigh after native Grok XHigh without an orchestrator ruling.
+  High (`grok-high-cursor`) after `composer-2.5` without an orchestrator ruling.
 - A reset offer or remaining-usage notice is informational, not a spent pool.
   Authentication, configuration, startup, timeout, and ambiguous failures are
   also not capacity evidence. Preserve their transcript and raise an operator

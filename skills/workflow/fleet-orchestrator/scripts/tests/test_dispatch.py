@@ -537,8 +537,8 @@ class DispatchTests(unittest.TestCase):
             "impl"
         ]
         self.assertEqual(record["requestedRecipe"], "composer-2.5")
-        self.assertEqual(record["recipe"], "glm-53")
-        self.assertEqual(mock_agent_start.call_args.args[3]["kind"], "claude")
+        self.assertEqual(record["recipe"], "grok-high-cursor")
+        self.assertEqual(mock_agent_start.call_args.args[3]["kind"], "cursor")
         mock_pre_start.assert_called_once()
 
     @mock.patch("fleet.herdr_tab_create")
@@ -546,7 +546,7 @@ class DispatchTests(unittest.TestCase):
         self, mock_tab_create: mock.Mock
     ) -> None:
         config = json.loads(self.config_path.read_text())
-        config["recipes"]["grok-xhigh"]["fallbacks"] = ["glm-53"]
+        config["recipes"]["composer-2.5"]["fallbacks"] = []
         self.config_path.write_text(json.dumps(config, indent=2) + "\n")
         args = fleet.build_parser().parse_args(
             [
@@ -1153,17 +1153,17 @@ class RecipeCatalogTests(unittest.TestCase):
     def test_sync_repairs_routes_and_preserves_availability(self) -> None:
         config = {
             "usagePools": {
-                "grok-native": {
+                "cursor-composer": {
                     "state": "spent",
                     "evidence": "weekly limit exhausted",
                 }
             },
             "recipes": {
-                "grok-xhigh": {
-                    "kind": "grok",
+                "composer-2.5": {
+                    "kind": "cursor",
                     "enabled": False,
-                    "usagePool": "grok-native",
-                    "fallbacks": ["glm-53"],
+                    "usagePool": "cursor-composer",
+                    "fallbacks": [],
                     "args": [],
                 }
             },
@@ -1172,15 +1172,15 @@ class RecipeCatalogTests(unittest.TestCase):
         drift = fleet.sync_recipe_catalog(config)
 
         self.assertIn("missing recipe grok-xhigh-cursor", drift)
-        self.assertEqual(config["recipeCatalogVersion"], 7)
+        self.assertEqual(config["recipeCatalogVersion"], 8)
         self.assertEqual(
-            config["recipes"]["grok-xhigh"]["fallbacks"],
-            ["grok-xhigh-cursor", "glm-53"],
+            config["recipes"]["composer-2.5"]["fallbacks"],
+            ["grok-high-cursor"],
         )
-        self.assertFalse(config["recipes"]["grok-xhigh"]["enabled"])
-        self.assertEqual(config["usagePools"]["grok-native"]["state"], "spent")
+        self.assertFalse(config["recipes"]["composer-2.5"]["enabled"])
+        self.assertEqual(config["usagePools"]["cursor-composer"]["state"], "spent")
         self.assertEqual(
-            config["usagePools"]["grok-native"]["evidence"],
+            config["usagePools"]["cursor-composer"]["evidence"],
             "weekly limit exhausted",
         )
         self.assertEqual(fleet.recipe_catalog_drift(config), [])
@@ -1188,7 +1188,12 @@ class RecipeCatalogTests(unittest.TestCase):
     def test_catalog_contains_fable_51_max_recipe(self) -> None:
         catalog = fleet.load_recipe_catalog()
 
-        self.assertEqual(catalog["version"], 7)
+        self.assertEqual(catalog["version"], 8)
+        self.assertNotIn("glm", catalog["usagePools"])
+        self.assertNotIn("grok-native", catalog["usagePools"])
+        self.assertNotIn("glm-53", catalog["recipes"])
+        self.assertNotIn("grok-xhigh", catalog["recipes"])
+        self.assertNotIn("grok-high", catalog["recipes"])
         self.assertEqual(
             catalog["usagePools"]["anthropic-fable"], {"state": "available"}
         )
@@ -1236,7 +1241,7 @@ class RecipeCatalogTests(unittest.TestCase):
                 "kind": "opencode",
                 "enabled": True,
                 "usagePool": "opencode-go",
-                "fallbacks": ["glm-53"],
+                "fallbacks": [],
                 "args": ["--model", "opencode-go/glm-5.3", "--auto"],
             },
         )
@@ -1246,21 +1251,21 @@ class RecipeCatalogTests(unittest.TestCase):
                 "kind": "opencode",
                 "enabled": True,
                 "usagePool": "opencode-go",
-                "fallbacks": ["glm-53"],
+                "fallbacks": [],
                 "args": ["--model", "opencode-go/qwen3.6-plus", "--auto"],
             },
         )
 
-    def test_opencode_go_recipes_fallback_to_direct_glm(self) -> None:
+    def test_opencode_go_recipes_alert_when_pool_is_spent(self) -> None:
         config = {"usagePools": {}, "recipes": {}}
         fleet.sync_recipe_catalog(config)
         config["usagePools"]["opencode-go"]["state"] = "spent"
 
         for recipe in ("glm-53-opencode-go", "qwen-36-plus-opencode-go"):
-            requested, selected, _ = fleet.recipe_choice_for_stream(
-                config, {"implRecipe": recipe}, "impl"
-            )
-            self.assertEqual((requested, selected), (recipe, "glm-53"))
+            with self.assertRaisesRegex(fleet.FleetError, "operator alert"):
+                fleet.recipe_choice_for_stream(
+                    config, {"implRecipe": recipe}, "impl"
+                )
 
     def test_recipes_cli_sync_then_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,7 +1,7 @@
-// The fleet's model presets (Sid, 2026-11-10), for an Opus 5.5 xhigh writer
-// that one Sonnet 5.5 max reviewer checks. No OpenAI model: that
-// subscription has lapsed. references/model-tiers.md has the whole table, the
-// Cursor pairs and QA included.
+// The fleet's model presets, for an Opus 5.5 xhigh writer that one Sonnet 5.5
+// max reviewer checks. No OpenAI, Z.AI, or xAI models: those subscriptions have
+// ended. references/model-tiers.md has the whole table, the Cursor pairs and QA
+// included.
 //   standard: Opus 5.5 xhigh writes -> one Sonnet 5.5 max reviewer
 //   complex:  Opus 5.5 xhigh writes -> one Sonnet 5.5 max reviewer
 // Every other writer uses policy-presets.jsonc, where Opus reviews.

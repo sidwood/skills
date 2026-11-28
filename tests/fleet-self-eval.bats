@@ -161,7 +161,7 @@ JSON
     "kind":"resolved-invalid-output",
     "resolutionClass":"capacity",
     "role":"impl",
-    "usagePool":"grok-native"
+    "usagePool":"cursor-composer"
   }]
 }]}
 JSON

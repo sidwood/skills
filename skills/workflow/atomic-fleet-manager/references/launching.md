@@ -65,8 +65,8 @@ merged to the main branch, in a pane of its own
 ([qa-agent.md](qa-agent.md)).
 
 `--writer` and `--reviewer` take a launcher and a model
-(`cursor:composer-2.5-fast`, `claude-work:claude-opus-5-5`, `claude-glm`,
-`grok`). A bare model name is the Cursor agent. `claude-work` spends the
+(`cursor:composer-2.5-fast`, `claude-work:claude-opus-5-5`). A bare model
+name is the Cursor agent. `claude-work` spends the
 owner's own Claude account and is never a default: it runs only when the
 command names it. The load check still applies. How many pairs may be
 open at once defaults to 2 (`--max-pairs`, or `FLEET_MAX_PAIRS`).
@@ -105,7 +105,7 @@ unset so the directory's login is the one used.
 Continue in the same clone so its commits are kept:
 
 ```bash
-scripts/launch.sh --issue TUS-144 --tier simple --writer zai/glm-5.3:max \
+scripts/launch.sh --issue TUS-144 --tier simple --writer anthropic/claude-sonnet-5-5:xhigh \
   --checkout app.goal-tus-144-f3aff23b \
   --objective "Follow-up after QA review of <commits>. Keep that work and fix: (1) ... (2) ..."
 ```

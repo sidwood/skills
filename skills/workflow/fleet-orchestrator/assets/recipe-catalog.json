@@ -1,11 +1,9 @@
 {
-  "version": 7,
+  "version": 8,
   "usagePools": {
     "cursor-composer": { "state": "available" },
     "cursor-grok": { "state": "available" },
     "kimi": { "state": "available" },
-    "grok-native": { "state": "available" },
-    "glm": { "state": "available" },
     "opencode-go": { "state": "available" },
     "anthropic-fable": { "state": "available" },
     "anthropic-opus": { "state": "available" },
@@ -16,34 +14,8 @@
       "kind": "cursor",
       "enabled": true,
       "usagePool": "cursor-composer",
-      "fallbacks": ["glm-53", "grok-high"],
+      "fallbacks": ["grok-high-cursor"],
       "args": ["--model", "composer-2.5", "-f"]
-    },
-    "grok-xhigh": {
-      "kind": "grok",
-      "enabled": true,
-      "usagePool": "grok-native",
-      "fallbacks": ["grok-xhigh-cursor", "glm-53"],
-      "args": [
-        "--model",
-        "grok-4.6",
-        "--reasoning-effort",
-        "xhigh",
-        "--always-approve"
-      ]
-    },
-    "grok-high": {
-      "kind": "grok",
-      "enabled": true,
-      "usagePool": "grok-native",
-      "fallbacks": ["glm-53", "grok-high-cursor"],
-      "args": [
-        "--model",
-        "grok-4.6",
-        "--reasoning-effort",
-        "high",
-        "--always-approve"
-      ]
     },
     "grok-xhigh-cursor": {
       "kind": "cursor",
@@ -56,7 +28,7 @@
       "kind": "cursor",
       "enabled": true,
       "usagePool": "cursor-grok",
-      "fallbacks": ["grok-high", "glm-53"],
+      "fallbacks": [],
       "args": ["--model", "cursor-grok-4.6-high", "-f"]
     },
     "kimi-k3-max": {
@@ -67,26 +39,18 @@
       "envPreStep": "export KIMI_MODEL_THINKING_EFFORT=max",
       "args": ["--model", "kimi-code/k3", "--auto"]
     },
-    "glm-53": {
-      "kind": "claude",
-      "enabled": true,
-      "usagePool": "glm",
-      "fallbacks": ["grok-high", "grok-high-cursor"],
-      "envPreStep": "set -a; source \"$HOME/.claude-glm/lane.env\"; set +a",
-      "args": ["--dangerously-skip-permissions", "--model", "glm-5.3[1m]"]
-    },
     "glm-53-opencode-go": {
       "kind": "opencode",
       "enabled": true,
       "usagePool": "opencode-go",
-      "fallbacks": ["glm-53"],
+      "fallbacks": [],
       "args": ["--model", "opencode-go/glm-5.3", "--auto"]
     },
     "qwen-36-plus-opencode-go": {
       "kind": "opencode",
       "enabled": true,
       "usagePool": "opencode-go",
-      "fallbacks": ["glm-53"],
+      "fallbacks": [],
       "args": ["--model", "opencode-go/qwen3.6-plus", "--auto"]
     },
     "fable-max": {
