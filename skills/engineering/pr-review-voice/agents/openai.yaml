@@ -1,0 +1,5 @@
+interface:
+  display_name: "PR Review Voice"
+  short_description: "Word GitHub PR reviews in Sid's personable voice"
+policy:
+  allow_implicit_invocation: true
